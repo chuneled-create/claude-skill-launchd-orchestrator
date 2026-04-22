@@ -24,7 +24,7 @@ put logs, and how to migrate off supervisord when you realize
 Copy the skill into your Claude Code skills directory:
 
 ```bash
-git clone https://github.com/<your-org>/claude-skill-launchd-orchestrator.git \
+git clone https://github.com/chuneled-create/claude-skill-launchd-orchestrator.git \
   ~/.claude/skills/launchd-orchestrator
 ```
 
