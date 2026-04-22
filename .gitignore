@@ -1,0 +1,15 @@
+.DS_Store
+*.log
+*.swp
+*.bak
+.omc/
+.claude/
+node_modules/
+__pycache__/
+*.pyc
+.venv/
+.env
+.env.*
+!.env.example
+/scratch/
+/tmp/

@@ -1,0 +1,56 @@
+name: validate
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  validate:
+    name: validate skill
+    # macos-latest is required: plutil is macOS-only.
+    runs-on: macos-latest
+    timeout-minutes: 5
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: plutil -lint on every .plist in examples/
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+          plists=(examples/*.plist)
+          if [ "${#plists[@]}" -eq 0 ]; then
+            echo "::error::No .plist files found under examples/"
+            exit 1
+          fi
+          for f in "${plists[@]}"; do
+            echo "Linting $f"
+            plutil -lint "$f"
+          done
+          echo "All ${#plists[@]} plists passed plutil -lint"
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install PyYAML
+        run: python3 -m pip install --quiet pyyaml
+
+      - name: Validate SKILL.md frontmatter and workflow references
+        run: python3 .github/scripts/validate_skill.py
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: markdownlint (non-strict; see .github/markdownlint-config.json)
+        run: |
+          npx --yes markdownlint-cli \
+            --config .github/markdownlint-config.json \
+            --ignore node_modules \
+            "**/*.md"

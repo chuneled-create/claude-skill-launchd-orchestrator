@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN"
+  "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!--
+    python-keepalive-agent.plist
+
+    A long-running Python service that launchd keeps alive and
+    restarts only when it crashes (non-zero exit). This is the
+    canonical template for background workers, webhook receivers,
+    queue consumers, or any foreground Python daemon that should
+    restart on failure but not be hot-looped on clean exits.
+
+    Before bootstrap:
+      plutil -lint /Users/you/Library/LaunchAgents/com.example.myapp.plist
+      launchctl bootstrap gui/$(id -u) \
+        /Users/you/Library/LaunchAgents/com.example.myapp.plist
+      launchctl list | grep com.example.myapp
+-->
+<plist version="1.0">
+<dict>
+
+    <!-- Reverse-DNS label. Must match the plist filename (minus .plist). -->
+    <key>Label</key>
+    <string>com.example.myapp</string>
+
+    <!--
+        ProgramArguments is an array, not a single string.
+        launchd does NOT run a shell, so each token is a separate
+        element. `-u` forces unbuffered stdout/stderr so logs are
+        visible in real time.
+    -->
+    <key>ProgramArguments</key>
+    <array>
+        <string>/Users/you/apps/myapp/venv/bin/python3</string>
+        <string>-u</string>
+        <string>worker.py</string>
+    </array>
+
+    <!-- cwd when the program starts. Without this, cwd is "/". -->
+    <key>WorkingDirectory</key>
+    <string>/Users/you/apps/myapp</string>
+
+    <!-- Start once at load time (login for gui/<uid> agents). -->
+    <key>RunAtLoad</key>
+    <true/>
+
+    <!--
+        KeepAlive: only respawn on non-zero exit ("restart on crash").
+        A bare <true/> here would respawn after exit 0 too, which turns
+        any legitimately-completing script into a tight respawn loop.
+    -->
+    <key>KeepAlive</key>
+    <dict>
+        <key>SuccessfulExit</key>
+        <false/>
+    </dict>
+
+    <!--
+        Minimum gap between respawn attempts. Default is 10 seconds.
+        If the program takes longer than this to start and then dies,
+        raise this to 30 or 60 to avoid stacking attempts.
+    -->
+    <key>ThrottleInterval</key>
+    <integer>10</integer>
+
+    <!--
+        Logs under ~/Library/Logs survive reboots and are inspectable
+        with Console.app. Both stdout and stderr point to the same file
+        so launchd interleaves them cleanly.
+
+        NOTE: shell expansion does NOT happen inside plists. You must
+        write the absolute path, not ~/Library/Logs/...
+    -->
+    <key>StandardOutPath</key>
+    <string>/Users/you/Library/Logs/com.example.myapp.log</string>
+    <key>StandardErrorPath</key>
+    <string>/Users/you/Library/Logs/com.example.myapp.log</string>
+
+    <!--
+        launchd starts programs with a minimal environment. Set PATH
+        explicitly; shell init files (~/.zshrc, ~/.bash_profile) are
+        not sourced.
+
+        PYTHONUNBUFFERED=1 is belt-and-suspenders with `-u`: either
+        alone is enough, both together does no harm.
+    -->
+    <key>EnvironmentVariables</key>
+    <dict>
+        <key>PATH</key>
+        <string>/usr/local/bin:/usr/bin:/bin</string>
+        <key>PYTHONUNBUFFERED</key>
+        <string>1</string>
+    </dict>
+
+</dict>
+</plist>

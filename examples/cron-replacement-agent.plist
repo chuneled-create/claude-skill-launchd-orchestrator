@@ -1,0 +1,131 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN"
+  "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!--
+    cron-replacement-agent.plist
+
+    A scheduled one-shot job, using StartCalendarInterval to replace
+    a crontab entry. This example runs every weekday (Mon-Fri) at
+    09:00 and emits its output to ~/Library/Logs/.
+
+    Use this template for: daily backups, weekly reports, periodic
+    database dumps, anything that previously lived in a user crontab.
+
+    The script itself should be a one-shot: do its work, write to
+    stdout/stderr, exit cleanly. launchd fires it on the calendar;
+    there is no KeepAlive.
+
+    Before bootstrap:
+      plutil -lint /Users/you/Library/LaunchAgents/com.example.daily-report.plist
+      launchctl bootstrap gui/$(id -u) \
+        /Users/you/Library/LaunchAgents/com.example.daily-report.plist
+      launchctl list | grep com.example.daily-report
+-->
+<plist version="1.0">
+<dict>
+
+    <key>Label</key>
+    <string>com.example.daily-report</string>
+
+    <!--
+        A one-shot script. Shell wrapper because the real work is
+        inside a Python script with its own venv and needs an
+        explicit cd.
+    -->
+    <key>ProgramArguments</key>
+    <array>
+        <string>/Users/you/apps/daily-report/run.sh</string>
+    </array>
+
+    <key>WorkingDirectory</key>
+    <string>/Users/you/apps/daily-report</string>
+
+    <!--
+        StartCalendarInterval fires the job at a specific wall-clock
+        time. Fields:
+            Minute    0-59
+            Hour      0-23
+            Day       1-31 (day of month)
+            Weekday   0-7  (0 and 7 both mean Sunday)
+            Month     1-12
+        Omit a field to mean "every value". This example runs at
+        09:00 on every weekday (Mon-Fri = 1-5).
+
+        To fire at multiple times, replace the single <dict> below
+        with an <array> of <dict>s, one per fire time. For example,
+        "09:00 and 17:00 on weekdays" would be five dicts for
+        Weekday=1..5 with Hour=9, plus five more with Hour=17.
+    -->
+    <key>StartCalendarInterval</key>
+    <array>
+        <dict>
+            <key>Weekday</key>
+            <integer>1</integer>
+            <key>Hour</key>
+            <integer>9</integer>
+            <key>Minute</key>
+            <integer>0</integer>
+        </dict>
+        <dict>
+            <key>Weekday</key>
+            <integer>2</integer>
+            <key>Hour</key>
+            <integer>9</integer>
+            <key>Minute</key>
+            <integer>0</integer>
+        </dict>
+        <dict>
+            <key>Weekday</key>
+            <integer>3</integer>
+            <key>Hour</key>
+            <integer>9</integer>
+            <key>Minute</key>
+            <integer>0</integer>
+        </dict>
+        <dict>
+            <key>Weekday</key>
+            <integer>4</integer>
+            <key>Hour</key>
+            <integer>9</integer>
+            <key>Minute</key>
+            <integer>0</integer>
+        </dict>
+        <dict>
+            <key>Weekday</key>
+            <integer>5</integer>
+            <key>Hour</key>
+            <integer>9</integer>
+            <key>Minute</key>
+            <integer>0</integer>
+        </dict>
+    </array>
+
+    <!--
+        No KeepAlive and no RunAtLoad. Adding either one to a
+        calendar-scheduled job is almost always wrong:
+          - RunAtLoad will fire the job at login on top of the
+            scheduled time, which is usually not what you want.
+          - KeepAlive turns a scheduled one-shot into a respawn loop.
+    -->
+
+    <!--
+        Logs under ~/Library/Logs, absolute paths only. Both streams
+        to the same file for interleaved output.
+    -->
+    <key>StandardOutPath</key>
+    <string>/Users/you/Library/Logs/com.example.daily-report.log</string>
+    <key>StandardErrorPath</key>
+    <string>/Users/you/Library/Logs/com.example.daily-report.log</string>
+
+    <!--
+        Minimal environment: PATH is essential, anything the script
+        needs from a dev-environment shell must be set here.
+    -->
+    <key>EnvironmentVariables</key>
+    <dict>
+        <key>PATH</key>
+        <string>/usr/local/bin:/usr/bin:/bin</string>
+    </dict>
+
+</dict>
+</plist>
