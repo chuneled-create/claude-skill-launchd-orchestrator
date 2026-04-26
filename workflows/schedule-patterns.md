@@ -1,5 +1,7 @@
 # Schedule patterns
 
+**Load when:** the user needs to pick between `KeepAlive`, `StartInterval`, `StartCalendarInterval`, `RunAtLoad`, or `WatchPaths` — or is debugging a respawn loop caused by combining two patterns.
+
 `launchd` exposes five primary ways to trigger a job. Most real services
 use one of them; a handful legitimately combine two. Picking the wrong
 pattern — or combining two that fight each other — is the most common

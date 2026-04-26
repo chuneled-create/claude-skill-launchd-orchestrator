@@ -1,5 +1,7 @@
 # debugging-failed-agents
 
+**Load when:** a plist refuses to bootstrap, a job dies immediately, PID flickers in a respawn loop, or `~/Library/Logs/<label>.log` stays empty while the service shows as running.
+
 Forensic reference for when a `launchd` job refuses to start, dies
 immediately, respawns in a loop, or runs with empty logs. Start at the
 top of the decision tree, narrow to the failure class, then use the

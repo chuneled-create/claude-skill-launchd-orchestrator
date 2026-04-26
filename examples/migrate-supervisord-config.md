@@ -257,7 +257,7 @@ failing.
 ## Post-cutover verification
 
 After both programs are running under `launchd`, verify state with
-one commands pass:
+these commands:
 
 ```bash
 # Both labels should appear with PID > 0 and last exit 0

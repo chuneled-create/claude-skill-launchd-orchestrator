@@ -1,5 +1,7 @@
 # migrate-from-supervisord
 
+**Load when:** the user wants to replace an existing `supervisord` setup with native `launchd`, or is migrating individual `[program:*]` blocks to LaunchAgents.
+
 If `supervisord` is running only on macOS and its sole job is "respawn
 this process when it dies", you already have that feature in the OS.
 `launchd` is the native supervisor; `supervisord` on top of it is a

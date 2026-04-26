@@ -1,5 +1,7 @@
 # Common pitfalls
 
+**Load when:** the standard flow is hitting friction — services respawning, logs missing, plist edits that don't take effect, or any other unexpected behavior after a workflow seemed to succeed.
+
 Five real failure modes that account for the large majority of
 "launchd doesn't work" reports. Each one has a characteristic symptom,
 a root cause, a fix, and a verification step. If you think your

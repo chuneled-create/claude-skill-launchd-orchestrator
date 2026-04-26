@@ -1,5 +1,7 @@
 # create-an-agent
 
+**Load when:** the user is building a new user LaunchAgent from scratch — script already runs correctly in the foreground, plist not yet written.
+
 Step-by-step guide to creating a new user LaunchAgent from scratch.
 
 **Prerequisite**: you already have a script that runs correctly in the

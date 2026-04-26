@@ -1,5 +1,7 @@
 # basics-and-anatomy
 
+**Load when:** the user is new to `launchd`, needs to decide between LaunchAgent and LaunchDaemon, or wants the plist anatomy reference.
+
 Foundational reference for `launchd` on macOS. Read this before writing
 your first plist, or when you need to remember why a LaunchDaemon isn't
 allowed to open a window.

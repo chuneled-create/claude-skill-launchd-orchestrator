@@ -31,6 +31,35 @@ git clone https://github.com/chuneled-create/claude-skill-launchd-orchestrator.g
 Restart Claude Code (or start a new session). The skill is then
 auto-discovered.
 
+## Usage
+
+The skill activates automatically when you mention `launchd` work in
+natural language. Example prompts:
+
+```
+I have a Python script that polls an API every 5 minutes. I want it
+to run automatically on my Mac at login and survive restarts. How
+do I set it up?
+```
+
+```
+My LaunchAgent shows up in `launchctl list` but the PID keeps
+changing every few seconds and the log file is empty. I've been
+staring at the plist for an hour.
+```
+
+```
+We have ~20 Python services running under supervisord on a Mac
+mini. I want to retire supervisord and use macOS native tooling.
+What's the cutover plan?
+```
+
+When triggered, Claude will load the specific workflow that matches
+your situation and walk you through the steps — write the script,
+write the plist, lint, bootstrap, verify, debug. Each workflow has a
+"Load when" line so Claude pulls only the one that fits the symptom
+or task in front of you.
+
 ## When it activates
 
 Claude Code loads this skill when the conversation mentions any of:
@@ -90,6 +119,23 @@ Claude Code loads this skill when the conversation mentions any of:
 - IPC patterns between `LaunchAgent`s
 - Migration from `cron`, `pm2`, and process-managers without native
   respawn
+
+## Contributing
+
+Issues and PRs welcome. Useful contributions:
+
+- A new workflow for a `launchd` topic not yet covered (e.g.
+  `WatchPaths` for file-system triggered runs, `Sockets` for
+  launchd-activated network services, IPC patterns between agents)
+- A real-world pitfall with the symptom + root cause + fix that
+  others would benefit from — masked reproduction steps preferred
+- Additional `examples/` (sample plists for new scheduling patterns,
+  migration walkthroughs from `cron`, `pm2`, `systemd`-managed
+  setups)
+- Translations of the workflows to other languages
+
+Open an issue first if you want to discuss the shape of a workflow
+before writing it.
 
 ## License
 
